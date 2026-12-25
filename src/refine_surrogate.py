@@ -155,7 +155,7 @@ def main():
     parser.add_argument("--device", default="cpu", help="cpu, mps or cuda")
     parser.add_argument("--updates", type=int, default=2000)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--compare", action="store_true", help="compare with the supplied SC_A3.pt")
+    parser.add_argument("--compare", action="store_true", help="compare with input/models/SC_A3.pt")
     args = parser.parse_args()
     path = refine_sc(updates=args.updates, device=args.device, destination=args.output)
     print("Saved", path)

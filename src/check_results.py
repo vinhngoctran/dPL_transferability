@@ -1,8 +1,8 @@
 """Check the repository: scores, mappers, surrogate predictions and summary tables.
 
 Each check reads the stored results, recomputes them and stops on a mismatch. Checks
-that need a large file are skipped with a message when that file has not been
-downloaded (see download_data.py). VIC itself is not needed.
+that need a file that is not included in the repository are skipped with a message
+(see "Not included" in the README). VIC itself is not needed.
 
 Example: python src/check_results.py
          python src/check_results.py --lstm --device mps   (also repeats the LSTM surrogates)
@@ -49,10 +49,10 @@ def require(error, tolerance, label):
 
 
 def available(*paths):
-    """Return False and say what is missing when a large file is absent."""
+    """Return False and say what is missing when a file is not included."""
     missing = [path for path in paths if not path.exists()]
     if missing:
-        print(f"SKIP  {missing[0].relative_to(ROOT)} is not here; run src/download_data.py")
+        print(f"SKIP  {missing[0].relative_to(ROOT)} is not included in the repository")
     return not missing
 
 
