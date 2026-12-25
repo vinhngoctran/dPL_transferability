@@ -1,0 +1,5 @@
+n,updates,static_features,static_set,columns,lr,batch,final_train_mse,in_sample_median_nse,out_of_sample_median_nse,eval_rows_each,minutes
+1,8000,9,nine,"['Lat', 'Lon', 'NDVI', 'LAI', 'clay_f', 'sand_f', 'silt_f', 'theta_r', 'theta_s']",0.002,"[8, 16]",0.0010933085819124244,0.9985852241516113,0.5849556922912598,1,102.6
+10,8000,9,nine,"['Lat', 'Lon', 'NDVI', 'LAI', 'clay_f', 'sand_f', 'silt_f', 'theta_r', 'theta_s']",0.002,"[8, 16]",0.00939447331475094,0.993411660194397,0.849647045135498,10,97.9
+100,8000,9,nine,"['Lat', 'Lon', 'NDVI', 'LAI', 'clay_f', 'sand_f', 'silt_f', 'theta_r', 'theta_s']",0.002,"[8, 16]",0.030433419179171323,0.9813826084136963,0.9779399633407593,40,99.0
+2000,8000,9,nine,"['Lat', 'Lon', 'NDVI', 'LAI', 'clay_f', 'sand_f', 'silt_f', 'theta_r', 'theta_s']",0.002,"[8, 16]",0.0391738691739738,0.9763072729110718,0.9774125814437866,40,101.5

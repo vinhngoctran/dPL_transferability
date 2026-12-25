@@ -1,0 +1,60 @@
+{
+  "SC_control": {
+    "cells": 1131,
+    "device": "mps",
+    "n": 2000,
+    "seconds": 214.33934187502018,
+    "updates_per_cell": 6000
+  },
+  "Sref_full_local": {
+    "compute_group_cells": 64,
+    "device": "mps",
+    "forward_values_per_cell": 724,
+    "seconds_sum_groups": 2326.9996060029953,
+    "starts": 4,
+    "steps": 180
+  },
+  "Sshared_C": {
+    "coefficient_count": 38365251,
+    "device": "mps",
+    "pairs_per_update": 144768,
+    "rows_per_update": 128,
+    "seconds": 73.01798929099459,
+    "training_cells": 1131,
+    "training_rows": 2000,
+    "updates": 6000
+  },
+  "expt_only": {
+    "device": "mps",
+    "fixed_four_parameters_exact": true,
+    "free_parameters": [
+      "expt"
+    ],
+    "seconds": 0.9181728750118054,
+    "starts": 4,
+    "steps": 180
+  },
+  "paired_mappers": {
+    "fits": 6,
+    "per_fit_seconds": [
+      4.366811374988174,
+      4.180818249995355,
+      4.470251625025412,
+      3.9160838749958202,
+      3.8766457909950987,
+      4.925088916003006
+    ],
+    "sum_seconds": 25.735699832002865
+  },
+  "independent_test_VIC": {
+    "fields": 100,
+    "maximum_concurrent_processes": 20,
+    "maximum_per_field_seconds": 1357.5966182499833,
+    "median_per_field_process_seconds": 1031.7729072914954,
+    "minimum_per_field_seconds": 926.4422946669802,
+    "per_field_definition": "Elapsed time of the VIC executable only, excluding queueing and output parsing; not CPU time.",
+    "sum_field_process_seconds": 106056.78465103582,
+    "wall_definition": "Full 100-job driver including preparation, queueing and parsing, while sharing the 20-process cap with seven inferred-field verification runs.",
+    "wall_seconds_including_parsing_and_queue": 6269.405873917014
+  }
+}
