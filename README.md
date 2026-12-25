@@ -34,22 +34,20 @@ git clone https://github.com/vinhngoctran/dPL_transferability.git
 cd dPL_transferability
 pip install -r requirements.txt
 
-python src/analyze_results.py        # summary statistics of the paper, a few seconds
-python src/download_data.py --list   # large files stored with the release
-python src/download_data.py SC_A3    # final S_C, needed to estimate parameters
-jupyter lab notebook
+python src/analyze_results.py   # summary statistics of the paper, a few seconds
+python src/check_results.py     # compare the stored results with recomputed values
 ```
 
-`analyze_results.py` needs no download. `python src/check_results.py` recomputes the stored
-scores, mapper outputs, surrogate predictions and summary tables, and skips checks whose large
-file is missing.
+Both scripts run with the files of this repository. Some trained models and one data file are too
+large for GitHub and are not included (see [Not included](#not-included)). `check_results.py`
+skips the checks that need them.
 
 ## Contents
 
 ```text
 src/        Python modules and one MATLAB plotting file
 notebook/   01 surrogate training and refinement, 02 parameter estimation and transfer
-input/      sampled VIC scores, SMAP observations, attributes, spatial folds, surrogates
+input/      sampled VIC scores, SMAP observations, attributes, spatial folds, LSTM surrogates
 output/     parameter fields, trained mappers, VIC trajectories and result tables
 figure/     figures of the paper and the supplement
 ```
@@ -64,31 +62,35 @@ figure/     figures of the paper and the supplement
 | `analyze_results.py` | recompute the summary statistics |
 | `check_results.py` | check stored results against recomputed values |
 | `plot_figures.py`, `plot_figures.m` | prepare the plotted values and draw the figures in MATLAB |
-| `download_data.py` | fetch the large files |
 | `models.py`, `common.py` | network definitions, parameter transform, shared settings |
 
 ## Repeating the experiments
 
-| Experiment | Command | Time* |
-| --- | --- | --- |
-| Refine S_C (round A3) | `python src/refine_surrogate.py --device mps --compare` | 8 min |
-| Main regional fields | `python src/optimize_parameters.py primary --seed 20260933` (also 20260934, 20260935) | 15 s |
-| dPL at monitored cells | `python src/optimize_parameters.py dPL_g --seed 2026121501 --device mps` (also ...02, ...03) | 10 s |
-| dPL at withheld cells | `python src/optimize_parameters.py dPL_ug --seed 2026121501 --device mps` (also ...02, ...03) | 1 min |
-| Local dPL | `python src/optimize_parameters.py dPL_local --device mps` | 5 s |
-| SCE-UA | `python src/optimize_parameters.py SCE_UA --device mps` | 1 min |
-| S_ref-full local search | `python src/optimize_parameters.py Sref_full_local --device mps` | 40 min |
-| expt as the only free parameter | `python src/optimize_parameters.py SC_expt_only --device mps` | 5 s |
-| Unrefined S_C, any training size | `python src/train_surrogates.py sc --samples 2000 --device mps` | 4 min |
-| Shared-network control | `python src/train_surrogates.py shared --device mps` | 2 min |
-| VIC run for one field | `python src/run_vic.py --field FILE --external-root DIR --executable vicNl` | 15 min |
-| Figures (MATLAB) | `python src/plot_figures.py` | 2 min |
+The last column names the files that an experiment needs but that are not included in this
+repository. The other experiments run with the files provided here, except that a VIC run also
+needs the VIC program and its input files.
+
+| Experiment | Command | Time* | Needs (not included) |
+| --- | --- | --- | --- |
+| Refine S_C (round A3) | `python src/refine_surrogate.py --device mps --compare` | 8 min | `SC_base.pt`, `SC_A3.pt` |
+| Main regional fields | `python src/optimize_parameters.py primary --seed 20260933` (also 20260934, 20260935) | 15 s | `SC_A3.pt` |
+| dPL at monitored cells | `python src/optimize_parameters.py dPL_g --seed 2026121501 --device mps` (also ...02, ...03) | 10 s | `SC_A3.pt` |
+| dPL at withheld cells | `python src/optimize_parameters.py dPL_ug --seed 2026121501 --device mps` (also ...02, ...03) | 1 min | `SC_A3.pt` |
+| Local dPL | `python src/optimize_parameters.py dPL_local --device mps` | 5 s | `SC_A3.pt` |
+| SCE-UA | `python src/optimize_parameters.py SCE_UA --device mps` | 1 min | `SC_A3.pt` |
+| S_ref-full local search | `python src/optimize_parameters.py Sref_full_local --device mps` | 40 min | - |
+| expt as the only free parameter | `python src/optimize_parameters.py SC_expt_only --device mps` | 5 s | `SC_A3.pt` |
+| Unrefined S_C, any training size | `python src/train_surrogates.py sc --samples 2000 --device mps` | 4 min | - |
+| Shared-network control | `python src/train_surrogates.py shared --device mps` | 2 min | - |
+| VIC run for one field | `python src/run_vic.py --field FILE --external-root DIR --executable vicNl` | 15 min | VIC and its inputs |
+| Figures (MATLAB) | `python src/plot_figures.py` | 2 min | - |
 
 \* Apple M3 Ultra, Python 3.13, PyTorch 2.12. Use `--device cuda` or `cpu` on other machines.
 
-On that machine these commands repeat the published surrogates and parameter fields. The one
-exception is the S_ref-full local search, which repeats them closely but not exactly: the largest
-differences are 0.003 in expt, 0.003 mm/day in Dsmax and 0.0007 in surrogate NSE.
+On that machine, and with all files in place, these commands repeat the published surrogates and
+parameter fields. The one exception is the S_ref-full local search, which repeats them closely but
+not exactly: the largest differences are 0.003 in expt, 0.003 mm/day in Dsmax and 0.0007 in
+surrogate NSE.
 
 The device matters: the main regional fields were fitted on the CPU, all other fits on the Apple
 GPU (`mps`), and dropout draws other random numbers on another device. Fields fitted elsewhere will
@@ -110,10 +112,11 @@ Periods: calibration 2015-04-01 to 2019-12-31, validation 2020-2021. Cells are a
 | `input/primary_mapper_inputs.npz` | attributes and folds of the main comparison |
 | `input/refinement_fields.npz` | 11 earlier dPL fields with their VIC scores, used in the refinement |
 | `input/reference_inputs.npz` | LSTM inputs of the calibration period |
-| `input/independent_test.npz` | 100 parameter vectors and VIC runs that were not used in any fit (release file) |
+| `input/independent_test_parameters.csv` | 100 parameter vectors that were not used in any fit |
+| `input/models/` | trained S_ref and S_ref-full |
 | `output/fields/` | estimated parameters; names match the methods below |
 | `output/models/` | trained regional mappers |
-| `output/trajectories/` | VIC soil moisture of 33 parameter fields (release file) |
+| `output/trajectories/` | VIC soil moisture of 33 parameter fields |
 | `output/tables/trajectory_index.csv` | links each method and seed to its surrogate, field and trajectory |
 | `output/tables/direct_scores.csv` | VIC scores of all parameter fields |
 | `output/tables/refinement_effect_predictions.npz` | predictions of refined and unrefined surrogates at the same parameter fields (Figure 5d-f) |
@@ -130,12 +133,28 @@ Periods: calibration 2015-04-01 to 2019-12-31, validation 2020-2021. Cells are a
 
 ## Not included
 
-- The full soil moisture trajectories of the 2,200 sampled VIC runs (about 18 GB). They are needed
-  to retrain S_ref and S_ref-full; both trained models are included.
-- The VIC program, forcings and basin files. `python src/run_vic.py --help` lists the files needed.
+The following files are too large for GitHub and are not included in this repository.
+
+| File | Content | Size |
+| --- | --- | ---: |
+| `input/models/SC_A3.pt` | final, refined S_C | 153 MB |
+| `input/models/SC_base.pt` | S_C before refinement | 153 MB |
+| `input/models/SC_n1.pt`, `SC_n10.pt`, `SC_n100.pt`, `SC_n2000.pt` | unrefined S_C for the four training sizes | 153 MB each |
+| `input/models/Shared_control.pt` | shared-network control | 153 MB |
+| `input/independent_test.npz` | VIC runs for the 100 independent parameter vectors | 941 MB |
+| - | daily soil moisture of the 2,200 sampled VIC runs, needed to retrain S_ref and S_ref-full | about 18 GB |
+
+The results obtained with these files are included: the estimated parameters, the surrogate
+predictions, the VIC scores and all summary tables. The unrefined S_C and the shared network can
+be trained again with `src/train_surrogates.py`. Without `SC_base.pt` and `SC_A3.pt`, the
+examples in notebook 02 and the refinement step of notebook 01 cannot be run.
+
+Also not included are
+
+- the VIC program, forcings and basin files. `python src/run_vic.py --help` lists the files needed.
   VIC is available at <https://vic.readthedocs.io>.
-- Training of the unrefined starting bank (`SC_base.pt`) and of the banks of refinement rounds A1
-  and A2. The starting bank, the fields and VIC scores of these rounds are included.
+- the training code of the unrefined starting bank (`SC_base.pt`) and of the banks of refinement
+  rounds A1 and A2. The parameter fields and VIC scores of these rounds are included.
 
 Data sources: VnGP <https://doi.org/10.20783/DIAS.270>, CHM_PRE
 <https://doi.org/10.6084/m9.figshare.21432123.v4>, ERA5 <https://doi.org/10.24381/cds.adbb2d47>,
